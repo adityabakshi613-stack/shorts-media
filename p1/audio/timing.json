@@ -1,0 +1,43 @@
+{
+ "hook": {
+  "start": 0.0,
+  "dur": 6.628,
+  "text": "On November twelfth, twenty twenty-five, America made its very last penny. After two hundred thirty-two years."
+ },
+ "cost": {
+  "start": 6.878,
+  "dur": 3.306,
+  "text": "Why? Every single penny cost three point six nine cents to make."
+ },
+ "loss": {
+  "start": 10.383,
+  "dur": 2.258,
+  "text": "Make one cent. Lose more than two and a half."
+ },
+ "five": {
+  "start": 12.892,
+  "dur": 3.746,
+  "text": "The Philadelphia Mint struck the final five, stamped with a special mark."
+ },
+ "twist": {
+  "start": 16.938,
+  "dur": 3.84,
+  "text": "But here's the twist. About three hundred billion pennies are still out there."
+ },
+ "jars": {
+  "start": 20.927,
+  "dur": 3.459,
+  "text": "That's three billion dollars, hiding in jars and couch cushions."
+ },
+ "auction": {
+  "start": 24.686,
+  "dur": 2.229,
+  "text": "And those final five? Headed to auction."
+ },
+ "cta": {
+  "start": 27.265,
+  "dur": 2.844,
+  "text": "Check your jar. How many do you have? Comment the number."
+ },
+ "_total": 31.009
+}
