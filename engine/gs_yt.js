@@ -35,6 +35,7 @@ GS.finish = async () => { for (let k = 0; k < 40; k++) {
 GS.openUpload = async () => { const q = () => [...document.querySelectorAll('ytcp-uploads-dialog input[type=file], input[type=file]')][0]; if (q() && GS.dlgs().some(d => /Upload videos/.test(GS.norm(d.innerText)))) return q();
   if (!GS.vis(document.querySelector('#text-item-0'))) { const btn = [...document.querySelectorAll('ytcp-button')].find(b => /^create$/i.test(GS.norm(b.innerText))); if (btn) { btn.click(); await GS.sleep(1000); } }
   const u = document.querySelector('#text-item-0'); if (u) { u.click(); await GS.sleep(1500); } return await GS.waitFor(q, 15000); };
+GS.closeUpload = async () => { for (let k = 0; k < 4 && GS.dlgs().length; k++) { await GS.dismiss(); await GS.closeScheduled(); const x = [...document.querySelectorAll('ytcp-button#close-button, #close-button, #ytcp-uploads-dialog-close-button, ytcp-icon-button#close-icon-button')].find(GS.vis); if (x) x.click(); await GS.sleep(1500); const c = [...document.querySelectorAll('ytcp-button, button')].find(b => GS.vis(b) && /^(close|discard|leave)$/i.test(GS.norm(b.innerText))); if (c) c.click(); await GS.sleep(1500); } };
 GS.done = () => JSON.parse(localStorage.GS_done || '[]');
 GS.markDone = f => { const d = GS.done(); if (!d.includes(f)) d.push(f); localStorage.GS_done = JSON.stringify(d); };
 GS.log = GS.log || [];
@@ -59,6 +60,6 @@ GS.run = async (start, end) => { const tok = GS.tok = Math.random(); GS.running 
   for (let i = start; i < end && GS.tok === tok; i++) { const it = GS.sched[i]; if (GS.done().includes(it.file)) continue; localStorage.GS_idx = i; let r;
     try { r = await GS.uploadOne(it); } catch (e) { r = 'err ' + e; GS.log.push(it.file + ': ' + r); }
     if (r === 'limit') { GS.stopped = i + ':limit'; break; }
-    if (r !== 'ok') { GS.fails = (GS.fails || 0) + 1; if (GS.fails > 6) { GS.stopped = i + ':' + r; break; } location.reload(); return; }
+    if (r !== 'ok') { GS.fails = (GS.fails || 0) + 1; if (GS.fails > 6) { GS.stopped = i + ':' + r; break; } await GS.closeUpload(); }
     await GS.sleep(3000); }
   GS.running = false; localStorage.GS_stop = GS.stopped || 'done'; };
