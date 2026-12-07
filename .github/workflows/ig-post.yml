@@ -1,0 +1,20 @@
+name: Instagram reels (Gaming Sane)
+on:
+  schedule: [{cron: "*/10 * * * *"}]
+  workflow_dispatch: {}
+permissions: {contents: write}
+concurrency: {group: ig-post, cancel-in-progress: false}
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish due reels
+        env: {IG_TOKEN: "${{ secrets.IG_TOKEN }}", IG_USER_ID: "${{ secrets.IG_USER_ID }}"}
+        run: python3 engine/ig_post.py
+      - name: Save state
+        run: |
+          git config user.name "gs-bot"; git config user.email "gs-bot@users.noreply.github.com"
+          git add schedule/ig_state.json
+          git diff --cached --quiet || (git commit -m "IG posted" && git pull --rebase -q && git push -q)
