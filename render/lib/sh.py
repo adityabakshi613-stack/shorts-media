@@ -15,8 +15,11 @@ def attach(o,rig,bone,off=(0,0,0),rot=(0,0,0)):
     bpy.context.view_layer.update(); c.inverse_matrix=(rig.matrix_world@rig.pose.bones[bone].matrix).inverted()
     o.location=V(o.location)+V(off); o.rotation_euler=[R(a) for a in rot]
 def camkeys(c,keys):
+    prev=None
     for f,loc,tgt in keys:
-        c.location=loc; we.look(c,tgt); c.keyframe_insert('location',frame=f); c.keyframe_insert('rotation_euler',frame=f)
+        c.location=loc; we.look(c,tgt)
+        if prev is not None: e=c.rotation_euler.copy(); e.make_compatible(prev); c.rotation_euler=e  # avoid 360-degree spins across +-180
+        prev=c.rotation_euler.copy(); c.keyframe_insert('location',frame=f); c.keyframe_insert('rotation_euler',frame=f)
 def fcs(a):
     if hasattr(a,'fcurves'): return list(a.fcurves)
     out=[]
