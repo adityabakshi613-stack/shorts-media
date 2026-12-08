@@ -14,6 +14,7 @@ open('mix.py','w').write(m[:a]+f"TOT={TOT}; CUTS={cuts}\nEV={EV}\nfor c in CUTS:
 open('post.py','w').write(re.sub(r"SH=\[[^\]]*\]","SH="+str([n for n,_ in sh]),open(f'{P}/post.py').read()).replace('d23',d))
 open('logo.py','w').write(open(f'{P}/logo.py').read().replace('d23',d))
 open('shots.txt','w').write(''.join(f'{n} {f}\n' for n,f in sh))
+os.makedirs("t",exist_ok=True)
 R=f'/home/claude/shorts-media/render/v/{d}'
 sp.run(f"""python3 caps.py >/dev/null && python3 mix.py >/dev/null && ffmpeg -v error -y -i mix.wav -c:a aac -b:a 256k mix.m4a && mkdir -p {R} && cp -r set.py shots.py logo.py post.py t cap caps.txt blank.png mix.m4a shots.txt {R}/ && cp /home/claude/lib/*.py /home/claude/shorts-media/render/lib/ && cd /home/claude/shorts-media && git add render && git commit -qm "{d}
 

@@ -54,3 +54,7 @@ def paper(name,img,w,h,loc,rot=(0,0,0)):
     o=we.prim('plane',loc,(w/2,h/2,1),rot,m=we.imgmat(name,img,0.75,alpha=True),name=name)
     o.data.materials[0].blend_method='HASHED' if hasattr(o.data.materials[0],'blend_method') else None
     return o
+def hdri(name,strength=1.0,rot=0):
+    s=bpy.context.scene; nt=s.world.node_tree; e=nt.nodes.new('ShaderNodeTexEnvironment'); e.image=bpy.data.images.load(we.phdri(name))
+    mp=nt.nodes.new('ShaderNodeMapping'); tc=nt.nodes.new('ShaderNodeTexCoord'); nt.links.new(tc.outputs['Generated'],mp.inputs[0]); nt.links.new(mp.outputs[0],e.inputs[0]); mp.inputs['Rotation'].default_value[2]=R(rot)
+    bg=nt.nodes['Background']; nt.links.new(e.outputs[0],bg.inputs[0]); bg.inputs[1].default_value=strength
