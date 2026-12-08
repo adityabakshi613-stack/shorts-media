@@ -16,5 +16,6 @@ jobs:
       - name: Save state
         run: |
           git config user.name "gs-bot"; git config user.email "gs-bot@users.noreply.github.com"
+          [ -f schedule/ig_state.json ] || exit 0  # nothing ran (e.g. secrets missing)
           git add schedule/ig_state.json
           git diff --cached --quiet || (git commit -m "IG posted" && git pull --rebase -q && git push -q)

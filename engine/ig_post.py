@@ -25,8 +25,7 @@ state_p = "schedule/ig_state.json"
 state = json.load(open(state_p)) if os.path.exists(state_p) else {}
 now = dt.datetime.now(IST)
 due = [s for s in sched if s["file"] not in state
-       and dt.datetime.fromisoformat(f"{s['date']}T{s['time']}:00+05:30") <= now
-       and now - dt.datetime.fromisoformat(f"{s['date']}T{s['time']}:00+05:30") < dt.timedelta(hours=6)]
+       and dt.datetime.fromisoformat(f"{s['date']}T{s['time']}:00+05:30") <= now]  # missed slots catch up, 2 per run
 for s in due[:2]:  # at most 2 per run so a backlog never floods the feed
     try:
         c = call(f"{UID}/media", {"media_type": "REELS", "video_url": RAW + s["file"], "caption": s["ig_caption"], "share_to_feed": "true"})
