@@ -1,0 +1,68 @@
+name: render
+on:
+  workflow_dispatch:
+    inputs:
+      video: {description: 'video folder under render/v (e.g. d14)', required: true}
+      chunk: {description: 'frames per job', default: '10'}
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: {m: '${{ steps.p.outputs.m }}'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: render, fetch-depth: 1}
+      - id: p
+        run: |
+          # shots.txt lines: SHOT NFRAMES   ->  matrix of "SHOT:first-last" chunks
+          python3 - <<'PY' >> $GITHUB_OUTPUT
+          import json; v='${{ inputs.video }}'; c=int('${{ inputs.chunk }}'); m=[]
+          for ln in open(f'render/v/{v}/shots.txt'):
+              s,n=ln.split(); n=int(n)
+              m+= [f'{s}:{a}-{min(n,a+c-1)}' for a in range(1,n+1,c)]
+          print('m='+json.dumps(m))
+          PY
+  shot:
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy: {fail-fast: false, max-parallel: 20, matrix: {job: '${{ fromJson(needs.plan.outputs.m) }}'}}
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: render, fetch-depth: 1}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13', cache: pip, cache-dependency-path: render/setup_ci.sh}
+      - uses: actions/cache@v4
+        with: {path: /home/claude/mpfb, key: mpfb-v1}
+      - uses: actions/cache@v4
+        with: {path: /home/claude/assets/ph, key: ph-${{ inputs.video }}-${{ github.run_id }}, restore-keys: ph-}
+      - name: render
+        run: |
+          bash render/setup_ci.sh
+          V=${{ inputs.video }}; ln -sfn $GITHUB_WORKSPACE/render/v/$V /home/claude/$V; cd /home/claude/$V
+          J='${{ matrix.job }}'; S=${J%%:*}; R=${J#*:}; FR=$(seq -s, ${R%-*} ${R#*-})
+          [ -f set.blend ] || python set.py 2>&1 | grep -E "Traceback|Error|SET OK"
+          if [ $S = L ]; then FRAMES=$FR python logo.py -- fr/L 2>&1 | grep -E "Traceback|Error"; else python shots.py -- $S $FR fr 2>&1 | grep -E "Traceback|Error:|DONE"; fi
+          ls fr/$S | wc -l
+      - uses: actions/upload-artifact@v4
+        with: {name: 'fr-${{ strategy.job-index }}', path: '/home/claude/${{ inputs.video }}/fr', retention-days: 3}
+  assemble:
+    needs: shot
+    runs-on: ubuntu-latest
+    permissions: {contents: write}
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: render, fetch-depth: 1}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'fr-*', merge-multiple: true, path: 'render/v/${{ inputs.video }}/fr'}
+      - name: assemble
+        run: |
+          sudo apt-get -qq install -y ffmpeg >/dev/null
+          V=${{ inputs.video }}; cd render/v/$V
+          for d in fr/*; do echo "$d $(ls $d|wc -l)"; done
+          python3 post.py
+          ffmpeg -v error -y -i out.mp4 -vf 'fps=0.5,scale=216:384,tile=8x3' -frames:v 1 qc.jpg
+          mkdir -p ../../out && cp out.mp4 ../../out/$V.mp4 && cp qc.jpg ../../out/${V}_qc.jpg
+      - name: publish
+        run: |
+          V=${{ inputs.video }}
+          gh release create $V render/out/$V.mp4 "render/out/${V}_qc.jpg#qc" --title $V --notes "auto render" || gh release upload $V render/out/$V.mp4 --clobber
+        env: {GH_TOKEN: '${{ github.token }}'}
