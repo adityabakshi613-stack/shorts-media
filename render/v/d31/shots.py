@@ -59,7 +59,7 @@ def shot_D1():
     return 50
 def shot_D2():
     nob(); cq=O['cheque']; p=tuple(cq.location); kf(cq,1,loc=(p[0]-0.4,p[1],0.3),rot=(0,0,30)); kf(cq,18,loc=p,rot=(0,0,-6))
-    cash=we.imgmat('cashb','/home/claude/d30/t/bill.png',0.6,box=True,gen=True)
+    cash=we.imgmat('cashb','/home/claude/d31/t/bill.png',0.6,box=True,gen=True)
     for k in range(18):
         b=we.prim('cube',(OX+0.25+(k%3)*0.17,0.08+(k//9)*0.08,0.012+0.025*((k//3)%3)),(0.078,0.033,0.012),m=cash,bevel=0.002); kf(b,1,scl=0.001); kf(b,18+k,scl=0.001); kf(b,20+k,scl=1)
     cam(40,0.8,[(1,(OX+0.1,-0.7,0.45),(OX+0.1,0,0.02)),(49,(OX+0.2,-0.55,0.35),(OX+0.2,0.02,0.02))],fs=2.6)

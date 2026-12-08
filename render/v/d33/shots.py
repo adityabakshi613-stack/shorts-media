@@ -63,7 +63,7 @@ def shot_E1():
     for k in range(70):
         x,y=random.uniform(-25,25),random.uniform(-38,-6)
         g=bpy.data.objects.new('rs',None); we.link(g)
-        b=we.prim('cube',(0,0,0.6),(0.7,0.5,0.6),m=bpy.data.materials.get('rsm') or we.imgmat('rsm','/home/claude/d31/t/stripe.png',0.5,box=True,scale=0.5)); b.parent=g
+        b=we.prim('cube',(0,0,0.6),(0.7,0.5,0.6),m=bpy.data.materials.get('rsm') or we.imgmat('rsm','/home/claude/d33/t/stripe.png',0.5,box=True,scale=0.5)); b.parent=g
         rf=we.prim('cube',(0,0,1.25),(0.85,0.65,0.06),m=bpy.data.materials['roofr']); rf.parent=g
         g.location=(x+RX*0+0,y,0); kf(g,1,scl=0.001); kf(g,2+int(k*0.4),scl=0.001); kf(g,5+int(k*0.4),scl=1)
     cam(24,30,[(1,(0,-2,8),(0,-25,0)),(40,(0,4,14),(0,-25,0))],fs=8)
