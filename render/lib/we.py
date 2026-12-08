@@ -96,7 +96,7 @@ def text(body,loc,size=0.2,m=None,extrude=0.01,font=None,rot=(90,0,0),align='CEN
     return o
 import json, urllib.request
 _op=urllib.request.build_opener(); _op.addheaders=[('User-Agent','Mozilla/5.0 WEstudio')]; urllib.request.install_opener(_op)
-CACHE='/home/claude/assets'
+CACHE=os.environ.get('PH_CACHE','/home/claude/assets')
 def _get(url,p):
     if not os.path.exists(p):
         os.makedirs(os.path.dirname(p),exist_ok=True); urllib.request.urlretrieve(url,p)

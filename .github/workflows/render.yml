@@ -33,8 +33,9 @@ jobs:
       - uses: actions/cache@v4
         with: {path: /home/claude/mpfb, key: mpfb-v1}
       - uses: actions/cache@v4
-        with: {path: /home/claude/assets/ph, key: ph-${{ inputs.video }}-${{ github.run_id }}, restore-keys: ph-}
+        with: {path: /home/claude/phcache, key: 'ph-${{ github.run_id }}', restore-keys: 'ph-'}
       - name: render
+        env: {PH_CACHE: /home/claude/phcache}
         run: |
           bash render/setup_ci.sh
           V=${{ inputs.video }}; ln -sfn $GITHUB_WORKSPACE/render/v/$V /home/claude/$V; cd /home/claude/$V
